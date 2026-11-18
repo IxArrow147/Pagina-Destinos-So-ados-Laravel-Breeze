@@ -1,6 +1,15 @@
 <x-guest-layout>
     <form method="POST" action="{{ route('register') }}">
         @csrf
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         <!-- Name -->
         <div class="mb-3">
@@ -48,14 +57,25 @@
             </div>
             <x-input-error :messages="$errors->get('privacy')" class="text-danger mt-1" />
         </div>
+        {{-- Honeypot: oculto para humanos --}}
+        <div style="position:absolute; left:-9999px;" aria-hidden="true">
+            <label for="contact_url">No llenar este campo</label>
+            <input type="text" name="contact_url" id="contact_url" tabindex="-1" autocomplete="off">
+        </div>
+
+        {{-- Turnstile --}}
+        <div class="mb-3">
+            <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.key') }}"></div>
+            <x-input-error :messages="$errors->get('cf-turnstile-response')" class="text-danger mt-1" />
+        </div>
         <div class="d-flex justify-content-between align-items-center mt-4">
             <a class="text-muted" href="{{ route('login') }}" style="font-size: 0.9rem;">
                 ¿Ya tienes cuenta? <strong>Inicia sesión</strong>
             </a>
-
             <button type="submit" class="btn btn-primary" style="background-color: var(--color-primary);">
                 Registrarse
             </button>
         </div>
     </form>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </x-guest-layout>

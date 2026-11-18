@@ -1,7 +1,7 @@
 # 🏝️ TourSystem | Destinos Soñados S.A.
 
 **Estudiante:** Miguel Narváez
-**Institución:** [Nombre de tu institución]
+**Institución:** [Cefit]
 **Año:** 2026
 
 Sistema de gestión turística desarrollado como proyecto académico. Incluye una **Landing Page pública**, un **sistema de autenticación** y un **panel de administración (CRUD)** para gestionar destinos y reservas, conectado a una base de datos relacional robusta mediante **Stored Procedures**. Adicionalmente, integra servicios externos de **correo transaccional (Resend)**, **monitoreo (Better Stack)**, **almacenamiento externo (Backblaze B2)** y **seguimiento de errores (Sentry)**, además de funcionalidades de **privacidad y eliminación de cuentas** conforme a la Ley 1581 de 2012 (Colombia).

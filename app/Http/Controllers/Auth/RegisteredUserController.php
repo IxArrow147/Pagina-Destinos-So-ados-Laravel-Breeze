@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use App\Rules\Turnstile;
 
 class RegisteredUserController extends Controller
 {
@@ -30,13 +31,18 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+       $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'privacy' => ['accepted'],
-        ], [
-            'privacy.accepted' => 'Debes aceptar la Política de Tratamiento de Datos Personales para registrarte.',
+
+                // Anti-bot
+                'cf-turnstile-response' => ['required', new Turnstile],
+                'contact_url' => ['prohibited'], // honeypot
+            ], [
+                'privacy.accepted' => 'Debes aceptar la Política de Tratamiento de Datos Personales para registrarte.',
+                'cf-turnstile-response.required' => 'Por favor completa la verificación anti-bot.',
         ]);
 
         $user = User::create([

@@ -8,7 +8,7 @@ Route::get('/', function () {
     return view('landing_page');
 })->name('landing_page');
 
-// 1. Rutas Publicas
+// 1.1 Rutas Publicas
 Route::view('/politica-de-privacidad', 'politica-privacidad')->name('politica.privacidad');
 
 // 2. Dashboard (Protegido solo por auth, no por admin)
