@@ -1,0 +1,7 @@
+name: local
+variables:
+  - name: url
+    value: http://example-app.test/
+  - secret: true
+    name: token
+    description: ""

@@ -1,0 +1,24 @@
+info:
+  name: Login
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://example-app.test/api/v1/login
+  body:
+    type: json
+    data: |-
+      {
+        "email": "miguelnarvaez26@hotmail.com",
+        "password": "Socios12",
+        "device_name": "bruno"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

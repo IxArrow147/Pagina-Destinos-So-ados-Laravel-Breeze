@@ -5,6 +5,10 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -38,5 +42,14 @@ class AppServiceProvider extends ServiceProvider
             ->line('Si no solicitaste el cambio, no necesitas hacer nada más.')
             ->salutation('Saludos, Destinos Soñados S.A.');
     });
+        // General: 60 peticiones por minuto
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
+
+        // Login estricto: 5 intentos por minuto por email + IP
+        RateLimiter::for('login', function (Request $request) {
+            return Limit::perMinute(5)->by(Str::lower((string) $request->input('email')).'|'.$request->ip());
+        });
     }
 }
