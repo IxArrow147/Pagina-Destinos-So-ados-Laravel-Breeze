@@ -1,0 +1,30 @@
+info:
+  name: actualizar
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{url}}/api/v1/destinos/{{destino_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "codigo": "DST-API-03",
+        "nombre": "Destino de prueba API EDITADO",
+        "latitud": 10.391049,
+        "longitud": -75.479426,
+        "descripcion": "Actualizado desde Bruno",
+        "nivel_popularidad": 8,
+        "id_tipo_destino": 1,
+        "id_pais": 1,
+        "id_region": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

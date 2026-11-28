@@ -1,0 +1,24 @@
+info:
+  name: imagen
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{url}}/api/v1/destinos/{{destino_id}}/imagen"
+  body:
+    type: multipart-form
+    data:
+      - name: imagen
+        type: file
+        value:
+          - C:\Users\migue\OneDrive\Imágenes\Wallpaper\045dff7c9d65db9ba824032b13fd5f69.jpg
+        contentType: image/jpeg
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

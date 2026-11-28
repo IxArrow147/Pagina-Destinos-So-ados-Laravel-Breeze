@@ -8,7 +8,7 @@ http:
   url: http://example-app.test/api/v1/logout
   auth:
     type: bearer
-    token: ""
+    token: "{{token}}"
 
 settings:
   encodeUrl: true

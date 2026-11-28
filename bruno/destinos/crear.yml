@@ -1,0 +1,35 @@
+info:
+  name: crear
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{url}}/api/v1/destinos"
+  body:
+    type: json
+    data: |-
+      {
+        "codigo": "DST-API-03",
+        "nombre": "Destino de prueba API",
+        "latitud": 10.391049,
+        "longitud": -75.479426,
+        "descripcion": "Creado desde Bruno",
+        "nivel_popularidad": 7,
+        "id_tipo_destino": 1,
+        "id_pais": 1,
+        "id_region": 1
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setEnvVar("destino_id", res.body.data.id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

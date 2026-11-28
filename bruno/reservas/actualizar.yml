@@ -1,0 +1,32 @@
+info:
+  name: actualizar
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{url}}/api/v1/reservas/{{reserva_id}}"
+  body:
+    type: json
+    data: |-
+      {
+        "numero_reserva": "RES-API-01",
+        "fecha_inicio": "2026-12-10",
+        "fecha_fin": "2026-12-18",
+        "cantidad_adultos": 3,
+        "cantidad_ninos": 1,
+        "solicitudes_especiales": "Actualizada desde Bruno",
+        "precio_total": 2500000,
+        "abonos_realizados": 1000000,
+        "estado": "Confirmada",
+        "id_cliente": 1,
+        "id_paquete": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

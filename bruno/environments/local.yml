@@ -1,7 +1,14 @@
 name: local
 variables:
   - name: url
-    value: http://example-app.test/
-  - secret: true
-    name: token
-    description: ""
+    value: http://example-app.test
+  - name: token
+    value: 15|4UmLSEeUYuLgGPCXebBNiXMbf9SikkHFkdSQKCMDf328be67
+  - name: destino_id
+    value:
+      type: number
+      data: "25"
+  - name: reserva_id
+    value:
+      type: number
+      data: "22"

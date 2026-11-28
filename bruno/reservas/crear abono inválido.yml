@@ -1,0 +1,28 @@
+info:
+  name: crear abono inválido
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{url}}/api/v1/reservas"
+  body:
+    type: json
+    data: |-
+      {
+        "numero_reserva": "RES-API-99",
+        "fecha_inicio": "2026-12-10",
+        "fecha_fin": "2026-12-15",
+        "precio_total": 2000000,
+        "abonos_realizados": 3000000,
+        "id_cliente": 1,
+        "id_paquete": 1
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

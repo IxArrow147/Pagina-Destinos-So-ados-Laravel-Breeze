@@ -1,0 +1,16 @@
+info:
+  name: ciudades de un departamento
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: https://api-colombia.com/api/v1/Department/1/cities
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
