@@ -1,6 +1,10 @@
 name: produccion
 variables:
   - name: url
-    value: https://www.toursystem.site/
-  - secret: true
-    name: token
+    value: https://www.toursystem.site
+  - name: token
+    value: 1|WMz308R4BzPzexIh4EUqvizARCCe3rlzfJQ1GFht3765fec4
+  - name: destino_id
+    value:
+      type: number
+      data: "4"

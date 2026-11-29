@@ -5,12 +5,12 @@ info:
 
 http:
   method: POST
-  url: http://example-app.test/api/v1/login
+  url: "{{url}}/api/v1/login"
   body:
     type: json
     data: |-
       {
-        "email": "miguelnarvaez26@hotmail.com",
+        "email": "admin@ejemplo.com",
         "password": "Socios12",
         "device_name": "bruno"
       }

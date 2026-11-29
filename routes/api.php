@@ -33,5 +33,11 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('resumen', ResumenController::class);
         Route::get('destinos/{destino}/clima', ClimaController::class);
         Route::get('departamentos', DepartamentoController::class);
+
+        // routes/api.php, dentro del grupo auth:sanctum (bórrala después de la captura)
+        Route::get('debug-sentry', function () {
+        abort_unless(request()->user()->role === 'admin', 403);
+        throw new \Exception('Prueba de Sentry desde la API v1');
+});
     });
 });

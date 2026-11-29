@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://example-app.test/api/v1/me
+  url: "{{url}}/api/v1/me"
   auth:
     type: bearer
     token: "{{token}}"

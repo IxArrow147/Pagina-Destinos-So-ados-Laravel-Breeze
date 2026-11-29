@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: http://example-app.test/api/v1/logout
+  url: "{{url}}/api/v1/logout"
   auth:
     type: bearer
     token: "{{token}}"

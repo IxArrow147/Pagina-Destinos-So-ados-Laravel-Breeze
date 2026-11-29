@@ -10,12 +10,12 @@ http:
     type: json
     data: |-
       {
-        "codigo": "DST-API-03",
-        "nombre": "Destino de prueba API",
+        "codigo": "DST-PROD-01",
+        "nombre": "Cartagena",
         "latitud": 10.391049,
         "longitud": -75.479426,
-        "descripcion": "Creado desde Bruno",
-        "nivel_popularidad": 7,
+        "descripcion": "Creado desde la API en producción",
+        "nivel_popularidad": 9,
         "id_tipo_destino": 1,
         "id_pais": 1,
         "id_region": 1
