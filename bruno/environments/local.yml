@@ -3,7 +3,7 @@ variables:
   - name: url
     value: http://example-app.test
   - name: token
-    value: 15|4UmLSEeUYuLgGPCXebBNiXMbf9SikkHFkdSQKCMDf328be67
+    value: 
   - name: destino_id
     value:
       type: number

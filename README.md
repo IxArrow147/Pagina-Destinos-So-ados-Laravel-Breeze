@@ -363,3 +363,183 @@ Evidencias:
 
 ![Eliminar Cuenta 1](docs/screenshots/05-1-eliminar-cuenta.png)
 ![Eliminar Cuenta 2](docs/screenshots/05-2-eliminar-cuenta.png)
+
+---
+## 🔌 API REST v1 (Producto: Backend para la app móvil)
+
+El proyecto ahora expone una **API REST versionada** (`/api/v1`) que consumirá la aplicación móvil. La web (Breeze, sesión) y la API (Sanctum, token) conviven y usan la misma tabla `users`.
+
+- **Base URL producción:** `https://www.toursystem.site/api/v1`
+- **Documentación (Scramble):** `https://www.toursystem.site/docs/api` (requiere sesión web de administrador, gate `viewApiDocs`)
+- **Formato:** siempre JSON. Enviar el encabezado `Accept: application/json`.
+
+### Instalación y estructura
+
+```bash
+php artisan install:api          # crea routes/api.php e instala Sanctum
+composer require dedoc/scramble  # documentación OpenAPI
+composer require logtail/monolog-logtail  # logs hacia Better Stack
+```
+
+| Elemento | Ubicación |
+|---|---|
+| Rutas versionadas | `routes/api.php` (prefijo `v1`) |
+| Controladores | `app/Http/Controllers/Api/V1` |
+| Form Requests | `app/Http/Requests/Api/V1` |
+| API Resources | `app/Http/Resources/Api/V1` |
+| Policies | `app/Policies` (`DestinoPolicy`, `ReservaPolicy`) |
+| Servicio externo | `app/Services/ClimaService.php` |
+
+**¿Por qué `/v1`?** Cuando otros clientes (la app móvil) ya consumen la API, cambiar un contrato rompe sus versiones instaladas. Versionar permite publicar `/v2` sin afectar a `/v1`.
+
+Los nombres de ruta de la API usan el prefijo `api.` (`api.destinos.index`) para no chocar con los de la web (`destinos.index`).
+
+### Autenticación por token (Laravel Sanctum)
+# 1. Obtener el token
+curl -X POST https://www.toursystem.site/api/v1/login \
+  -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"email":"usuario@ejemplo.com","password":"su_clave","device_name":"mi-dispositivo"}'
+
+# 2. Usarlo en cada petición protegida
+curl https://www.toursystem.site/api/v1/me \
+  -H "Accept: application/json" -H "Authorization: Bearer 1|abc123..."
+
+# 3. Cerrar sesión (revoca el token)
+curl -X POST https://www.toursystem.site/api/v1/logout \
+  -H "Accept: application/json" -H "Authorization: Bearer 1|abc123..."
+
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/login` | Recibe `email`, `password`, `device_name`. Devuelve el token. Credenciales malas → **422** |
+| POST | `/logout` | Revoca el token con el que se hizo la petición |
+| GET | `/me` | Usuario autenticado y su rol |
+
+- Todas las rutas, excepto `/login`, usan `auth:sanctum`.
+- Los tokens **expiran a las 24 h** (`SANCTUM_TOKEN_EXPIRATION=1440` en `config/sanctum.php`).
+- `sanctum:prune-expired --hours=24` está programado a diario en `routes/console.php`.
+- Se mantiene un solo token activo por dispositivo.
+- **Sesión web vs token:** la sesión de Breeze (cookie) no sirve para la API; la API solo acepta `Authorization: Bearer <token>`.
+
+### Endpoints
+
+| Método | Ruta | Descripción | Acceso |
+|---|---|---|---|
+| GET | `/destinos` | Listado paginado con filtros | Autenticado |
+| GET | `/destinos/{id}` | Ver un destino | Autenticado |
+| POST | `/destinos` | Crear | Admin |
+| PUT | `/destinos/{id}` | Actualizar | Admin |
+| DELETE | `/destinos/{id}` | Eliminar (409 si tiene registros asociados) | Admin |
+| POST | `/destinos/{id}/imagen` | Subir imagen a Backblaze B2 (multipart) | Admin |
+| GET | `/destinos/{id}/clima` | Clima actual (Open-Meteo) | Autenticado |
+| GET | `/departamentos` | Departamentos de Colombia (API Colombia) | Autenticado |
+| GET | `/reservas` | Listado paginado con filtros | Admin |
+| GET | `/reservas/{id}` | Ver una reserva | Admin |
+| POST | `/reservas` | Crear (el saldo lo calcula el SP) | Admin |
+| PUT | `/reservas/{id}` | Actualizar | Admin |
+| DELETE | `/reservas/{id}` | Eliminar | Admin |
+| GET | `/resumen` | Indicadores clave para el dashboard móvil | Admin |
+
+**Filtros y paginación** (parámetros de consulta):
+
+- Destinos: `q` (nombre o código), `id_tipo_destino`, `id_pais`, `id_region`, `popularidad_min`, `per_page` (máx. 100).
+- Reservas: `q` (número de reserva), `estado`, `id_cliente`, `id_paquete`, `fecha_desde`, `fecha_hasta`, `per_page` (máx. 100).
+
+Ejemplo: `GET /api/v1/reservas?estado=Confirmada&fecha_desde=2026-01-01&per_page=5`
+
+**Regla de negocio:** el abono no puede ser mayor al precio total (**422**). El `saldo_pendiente` lo calcula el Stored Procedure `sp_reserva_insert` / `sp_reserva_update`. Las escrituras reutilizan los mismos SPs de la web.
+
+**`/resumen`** devuelve: total de destinos, clientes y reservas, ingresos esperados, abonos recibidos, saldo pendiente, reservas por estado y paquetes más reservados.
+
+### Seguridad
+
+| Medida | Implementación |
+|---|---|
+| Autorización por rol | Policies; usuario normal solo **lee** destinos y recibe **403** en reservas y escrituras |
+| Validación | Form Requests (**422** con detalle por campo) |
+| Datos expuestos | API Resources (nunca se devuelven contraseñas ni tokens) |
+| Rate limiting | General: **60 peticiones/min**. Login: **5/min** por correo + IP (**429**) |
+| Respuestas JSON | `shouldRenderJsonWhen` para `api/*` |
+| Producción | `APP_DEBUG=false` y HTTPS |
+| Credenciales externas | Solo en variables de entorno del servidor, nunca en el repositorio |
+
+**Códigos HTTP:**
+
+| Código | Cuándo |
+|---|---|
+| 200 / 201 / 204 | Éxito / creado / eliminado sin contenido |
+| 401 | Sin token o token inválido |
+| 403 | Sin permiso (policy) |
+| 404 | Recurso inexistente |
+| 409 | No se puede eliminar por registros asociados |
+| 422 | Error de validación o credenciales incorrectas |
+| 429 | Exceso de peticiones |
+| 503 | Servicio externo no disponible (clima, departamentos) |
+
+### Integración de APIs públicas
+
+La app móvil **nunca** consume los servicios externos directamente: lo hace a través del backend.
+
+**Open-Meteo** (clima por coordenadas, sin llave)
+
+| Campo | Detalle |
+|---|---|
+| URL base | `https://api.open-meteo.com/v1/forecast` |
+| Versión | `/v1` |
+| Parámetros | `latitude`, `longitude`, `current` (variables separadas por coma), `timezone` |
+| Encabezados | `Accept: application/json` |
+| Respuesta | Objeto JSON con `current` (valores) y `current_units` (unidades) |
+| Éxito | **200** |
+| Error probado | `latitude=999` → **400** con `{"error": true, "reason": ...}` |
+
+**API Colombia** (departamentos y ciudades, sin llave)
+
+| Campo | Detalle |
+|---|---|
+| URL base | `https://api-colombia.com/api/v1` |
+| Versión | `/v1` |
+| Endpoints usados | `GET /Department`, `GET /Department/{id}/cities` |
+| Encabezados | `Accept: application/json` |
+| Respuesta | Arreglo JSON de objetos (`id`, `name`, ...) |
+| Éxito | **200** |
+| Error probado | `/Department/99999` → **404** |
+
+> Ajusta la columna "Error probado" con el código y el cuerpo exactos que obtuviste en Bruno (carpeta `apis-publicas`).
+
+**Integración en Laravel** (`Http`):
+
+- `timeout(5)` y `retry(2, 300)` en cada petición.
+- `Cache::remember`: clima **30 min** (por coordenadas redondeadas), departamentos **24 h**. Una falla no se guarda en caché.
+- Si el servicio falla: respuesta **503** con mensaje controlado, `Log::error` y `report($e)` (llega a Sentry).
+- El clima se expone en `GET /api/v1/destinos/{id}/clima`; los departamentos en `GET /api/v1/departamentos`.
+
+### Documentación y pruebas
+
+- **Scramble:** OpenAPI automática en `/docs/api`. Autenticación Bearer documentada (candado en rutas protegidas, sin candado en `/login`).
+  - Gate `viewApiDocs`: solo administradores con sesión web fuera del entorno local.
+- **Bruno:** colección en `bruno/` con entornos `local` y `produccion` y variables `url` y `token`. Carpetas: `auth`, `destinos`, `reservas`, `clima`, `resumen`, `apis-publicas`. **No se suben tokens reales.**
+- **Insomnia:** la colección se exportó en formato Postman, se importó y se verificaron `login`, `me` y `listar destinos`.
+
+### Monitoreo de la API
+
+- **Sentry:** los errores no controlados de la API llegan al panel (`Integration::handles`). Los fallos de servicios externos se reportan con `report($e)`.
+- **Better Stack (Telemetry):** canal `logtail` en `config/logging.php`. El middleware `LogApiRequests` registra por cada petición: método, ruta, status, `user_id`, IP y duración. **No registra cuerpo ni encabezados**, así que no se filtran contraseñas ni tokens.
+
+```dotenv
+LOG_CHANNEL=stack
+LOG_STACK=stderr,logtail
+LOGTAIL_SOURCE_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxx
+LOGTAIL_INGESTING_URL=https://sXXXXXXX.us-west-2a.betterstackdata.com
+```
+
+### Evidencias
+
+```markdown
+![Scramble](docs/screenshots/Scramble.png)
+![Scramble](docs/screenshots/Scramble2.png)
+![Sentry (error de la API)](docs/screenshots/Sentry-logs.png)
+![Better Stack (logs de la API)](docs/screenshots/BetterStack-Logs.png)
+![Insomnia](docs/screenshots/Login-insomnia.png)
+![Insomnia](docs/screenshots/Me-insomia.png)
+![Insomnia](docs/screenshots/destinos-insom.png)
+```
