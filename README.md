@@ -534,7 +534,6 @@ LOGTAIL_INGESTING_URL=https://sXXXXXXX.us-west-2a.betterstackdata.com
 
 ### Evidencias
 
-```markdown
 ![Scramble](docs/screenshots/Scramble.png)
 ![Scramble](docs/screenshots/Scramble2.png)
 ![Sentry (error de la API)](docs/screenshots/Sentry-logs.png)
@@ -542,4 +541,3 @@ LOGTAIL_INGESTING_URL=https://sXXXXXXX.us-west-2a.betterstackdata.com
 ![Insomnia](docs/screenshots/Login-insomnia.png)
 ![Insomnia](docs/screenshots/Me-insomia.png)
 ![Insomnia](docs/screenshots/destinos-insom.png)
-```
