@@ -113,6 +113,16 @@ return [
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
+        'logtail' => [
+            'driver' => 'monolog',
+            'level' => 'debug',
+            'handler' => \Logtail\Monolog\LogtailHandler::class,
+            'handler_with' => [
+                'sourceToken' => env('LOGTAIL_SOURCE_TOKEN'),
+                'endpoint' => env('LOGTAIL_INGESTING_URL'),
+            ],
+        ],
+
         'syslog' => [
             'driver' => 'syslog',
             'level' => env('LOG_LEVEL', 'debug'),
