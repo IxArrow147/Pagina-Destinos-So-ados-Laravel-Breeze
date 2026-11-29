@@ -12,10 +12,15 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
-{
-    /**
-     * Iniciar sesión y obtener token
-     */
+    {
+        /**
+         * Iniciar sesión y obtener token
+         */
+        /**
+         * Iniciar sesión y obtener token
+         *
+         * @unauthenticated
+         */
     public function login(LoginRequest $request): JsonResponse
     {
         $user = User::where('email', $request->email)->first();

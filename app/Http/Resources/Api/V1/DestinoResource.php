@@ -6,6 +6,24 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property int $id_destino
+ * @property string $codigo
+ * @property string $nombre
+ * @property string|null $latitud
+ * @property string|null $longitud
+ * @property string|null $descripcion
+ * @property int|null $nivel_popularidad
+ * @property string|null $restricciones
+ * @property string|null $imagen
+ * @property int $id_tipo_destino
+ * @property int $id_pais
+ * @property int $id_region
+ * @property string|null $tipo_nombre
+ * @property string|null $pais_nombre
+ * @property string|null $region_nombre
+ */
+
 class DestinoResource extends JsonResource
 {
     public function toArray(Request $request): array
