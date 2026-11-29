@@ -2,9 +2,9 @@ name: produccion
 variables:
   - name: url
     value: https://www.toursystem.site
-  - name: token
-    value: 1|WMz308R4BzPzexIh4EUqvizARCCe3rlzfJQ1GFht3765fec4
   - name: destino_id
     value:
       type: number
       data: "4"
+  - name: token
+    value: 3|5Err9wsMOnDMjasvNSyAaN5dmZbLrcgFAmsNkAvt355791dd
