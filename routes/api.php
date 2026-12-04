@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\ReservaController;
 use App\Http\Controllers\Api\V1\ResumenController;
 use App\Http\Controllers\Api\V1\ClimaController;
 use App\Http\Controllers\Api\V1\DepartamentoController;
+use App\Http\Controllers\Api\V1\CatalogoController;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
 
@@ -34,10 +35,6 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
         Route::get('destinos/{destino}/clima', ClimaController::class);
         Route::get('departamentos', DepartamentoController::class);
 
-        // routes/api.php, dentro del grupo auth:sanctum (bórrala después de la captura)
-        Route::get('debug-sentry', function () {
-        abort_unless(request()->user()->role === 'admin', 403);
-        throw new \Exception('Prueba de Sentry desde la API v1');
-});
+        Route::get('catalogos', CatalogoController::class);    
     });
 });
