@@ -1,0 +1,20 @@
+info:
+  name: Saldo
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{url}}/api/v2/reservas?con_saldo=1"
+  params:
+    - name: con_saldo
+      value: "1"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

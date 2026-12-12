@@ -2,8 +2,6 @@ name: local
 variables:
   - name: url
     value: http://example-app.test
-  - name: token
-    value: 
   - name: destino_id
     value:
       type: number

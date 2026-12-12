@@ -1,0 +1,7 @@
+info:
+  name: Catalogos
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit

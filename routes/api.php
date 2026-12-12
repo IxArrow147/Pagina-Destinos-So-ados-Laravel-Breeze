@@ -8,6 +8,8 @@ use App\Http\Controllers\Api\V1\ResumenController;
 use App\Http\Controllers\Api\V1\ClimaController;
 use App\Http\Controllers\Api\V1\DepartamentoController;
 use App\Http\Controllers\Api\V1\CatalogoController;
+use App\Http\Controllers\Api\V2\ReservaController as ReservaV2Controller;
+use App\Http\Controllers\Api\V2\ReporteController;
 
 Route::prefix('v1')->middleware('throttle:api')->group(function () {
 
@@ -37,4 +39,9 @@ Route::prefix('v1')->middleware('throttle:api')->group(function () {
 
         Route::get('catalogos', CatalogoController::class);    
     });
+});
+
+Route::prefix('v2')->middleware(['throttle:api', 'auth:sanctum'])->group(function () {
+    Route::get('reservas/reporte', [ReporteController::class, 'reservas']);
+    Route::get('reservas', [ReservaV2Controller::class, 'index']);
 });

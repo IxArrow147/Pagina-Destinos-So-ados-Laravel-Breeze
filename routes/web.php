@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use Dedoc\Scramble\Scramble;
 
 // 1. Landing Page
 Route::get('/', function () {
@@ -39,3 +40,6 @@ Route::middleware('auth')->group(function () {
 
 // 5. Autenticación
 require __DIR__.'/auth.php';
+
+Scramble::registerUiRoute('docs/v2', api: 'v2');
+Scramble::registerJsonSpecificationRoute('docs/v2/api.json', api: 'v2');

@@ -14,6 +14,7 @@ use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
 use Illuminate\Support\Facades\Gate;
+use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -66,5 +67,14 @@ class AppServiceProvider extends ServiceProvider
             ->withDocumentTransformers(function (OpenApi $openApi) {
                 $openApi->secure(SecurityScheme::http('bearer'));
             });
+
+        Scramble::registerApi('v2', [
+            'api_path' => 'api/v2',
+            'info' => [
+                'version' => '2.0.0',
+                'description' => 'API REST v2 de TourSystem: reservas con respuesta reestructurada y reporte PDF.',
+            ],
+            'middleware' => ['web', RestrictedDocsAccess::class],
+        ]);
     }
 }
